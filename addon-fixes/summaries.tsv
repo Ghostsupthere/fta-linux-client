@@ -20,3 +20,5 @@ Interface/AddOns/AllStats/AllStats.lua	AllStats: with DrakeishUI the stat list a
 Interface/AddOns/PallyPower/PallyPower.lua	PallyPower: individual blessing assignments work for players whose names have spaces
 Interface/AddOns/AzerCoreOps/AzerCoreOpsOperations.lua	AzerCoreOps: GM commands on a character whose name has spaces (sent as a player link)
 Interface/AddOns/AzerCoreOps/DeathActions.lua	AzerCoreOps: GM self-revive for a character whose name has spaces
+Interface/AddOns/Questie-335/Modules/Libs/QuestieLib.lua	Questie: no Lua error for an NPC offering a quest the server does not have
+Interface/AddOns/Questie-335/Modules/Tooltips/Tooltip.lua	Questie: no Lua error for an NPC offering a quest the server does not have

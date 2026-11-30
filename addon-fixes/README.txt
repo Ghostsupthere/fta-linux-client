@@ -177,6 +177,14 @@ Close the game before copying.
    as before.
    Status: not tested; needs a GM account on the live server.
 
+20. Questie-335, Modules/Tooltips/Tooltip.lua and Modules/Libs/QuestieLib.lua: error in an NPC's tooltip
+   Symptom: "QuestieLib.lua:143: attempt to concatenate local 'name' (a nil value)" when hovering an NPC that offers a
+   quest from Questie's own data.
+   Cause (from the code): once the server says it does not have a quest, Questie's server bridge answers nothing for
+   it, but the NPC's tooltip entry made from the bundled data is still there.
+   Fix: the tooltip leaves such a quest out, and other places that ask for its name show "Quest" and its number.
+   Status: the error was reproduced and the fix checked outside the game; first try in play looked fine.
+
 Credit: the Questie map-icon fixes (items 4b and 4c, 5, 6 and 7) are by Grandpa_Boris.
 
 Install
