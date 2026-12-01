@@ -33,6 +33,7 @@
 #   --drakeish-file F  install DrakeishUI from this local FTA-DrakeishUI.zip instead of downloading it
 #   --no-flamestrike do not install the Flamestrike fix (Data/patch-Z9.mpq and patch-ZY.mpq), now or in later updates
 #   --flamestrike    install it even if you opted out earlier
+#   --texture-file F install the missing-texture fix from this local patch-YG.mpq instead of downloading it
 #   --update         for the launcher's Update button: no questions, no sudo, no terminal; keeps the shortcut
 #                    (pointing it at the launcher), applies addon fixes only if they were applied before
 set -euo pipefail
@@ -57,9 +58,16 @@ MURLOC_PATCH_URL='https://drive.google.com/file/d/1gmfPS-RJY1CHYbY8X20Ov20Ug6_nR
 MURLOC_PATCH_ID=1gmfPS-RJY1CHYbY8X20Ov20Ug6_nRbuX
 MURLOC_PATCH_SHA256=df580c5ef1afaa8f31e6c962b0490e04ad8c940e3f6818c6cf9adb51d2fbb156
 
+# The missing-texture fix (patch-YG.mpq, about 15 MB) adds textures that models in the From The Ashes client name but no game archive holds, so they
+# drew solid green (the Winter Veil reindeer mount, for one). It is a separate download because it carries game textures. The file must match
+# this checksum or nothing is installed from it. A new version of the file needs a new checksum here, so a new release.
+TEXTURE_PATCH_URL='https://drive.google.com/file/d/1bioAz1zu7nMJKy8eUarzIT95MQpoIeiG/view?usp=sharing'
+TEXTURE_PATCH_ID=1bioAz1zu7nMJKy8eUarzIT95MQpoIeiG
+TEXTURE_PATCH_SHA256=960c41204bf611238ef357ce43517d0f956223cbbcf50b363e4326db0942f52a
+
 self=$(readlink -f -- "$0")
 ORIGINAL_ARGS="$*"
-client="" assume=0 shortcut=1 interm=0 pause=0 fixes_path="" use_fixes=1 update=0 login_dl=ask murloc_dl=ask murloc_file="" texture_level=1 realmdesk=auto bodyshape=auto clickguard=auto modelfix=auto drakeish=auto drakeish_file="" flamestrike=auto
+client="" assume=0 shortcut=1 interm=0 pause=0 fixes_path="" use_fixes=1 update=0 login_dl=ask murloc_dl=ask murloc_file="" texture_level=1 realmdesk=auto bodyshape=auto clickguard=auto modelfix=auto drakeish=auto drakeish_file="" flamestrike=auto texture_file=""
 out_tty=0; [[ -t 1 ]] && out_tty=1   # the log below replaces stdout, so ask now
 while (( $# )); do
     case $1 in
@@ -84,13 +92,14 @@ while (( $# )); do
         --drakeish-file) drakeish_file=${2:?--drakeish-file needs an FTA-DrakeishUI.zip}; drakeish=yes; shift ;;
         --flamestrike) flamestrike=yes ;;
         --no-flamestrike) flamestrike=no ;;
+        --texture-file) texture_file=${2:?--texture-file needs a patch-YG.mpq}; shift ;;
         --murloc) murloc_dl=yes ;;
         --no-murloc) murloc_dl=no ;;
         --murloc-file) murloc_file=${2:?--murloc-file needs a patch-ZD.mpq}; murloc_dl=yes; shift ;;
         --update) update=1; assume=1; interm=1 ;;
         --in-terminal) interm=1 ;;
         --pause) pause=1 ;;
-        --help|-h) sed -n '2,37p' "$self" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --help|-h) sed -n '2,38p' "$self" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
     esac
     shift
@@ -121,6 +130,7 @@ if (( ! interm )) && [[ ! -t 0 || ! -t 1 ]]; then
     [[ $flamestrike == yes ]] && relaunch+=(--flamestrike)
     [[ $flamestrike == no ]] && relaunch+=(--no-flamestrike)
     [[ -n $murloc_file ]] && relaunch+=(--murloc-file "$murloc_file")
+    [[ -n $texture_file ]] && relaunch+=(--texture-file "$texture_file")
     [[ -n $fixes_path ]] && relaunch+=(--fixes "$fixes_path")
     [[ -n $client ]] && relaunch+=(--client "$client")
     for term in x-terminal-emulator gnome-terminal ptyxis konsole xfce4-terminal mate-terminal lxterminal tilix kitty alacritty foot xterm; do
@@ -709,6 +719,40 @@ flamestrike_install() {
     else printf '\nFlamestrike fix: already current.\n'; fi
 }
 flamestrike_install || printf 'The Flamestrike fix could not be set up (the install itself is fine).\n'
+
+# ---- missing-texture fix ----------------------------------------------------------------------
+# Data/patch-YG.mpq only adds files that no other archive has, so it overrides nothing. Every install and update checks it and downloads it when it is
+# missing or differs (TEXTURE_PATCH_SHA256). A different file of that name is kept in FTA-Linux/texturefix-backup/. Nothing here can make the install fail.
+texturefix_manual() {
+    printf 'To add it by hand: download %s\nand put patch-YG.mpq in %s/Data, or press Update again later.\n' "${TEXTURE_PATCH_URL:-patch-YG.mpq (the link is in the download notes)}" "$client"
+}
+texturefix_install() {
+    local dest=$client/Data/patch-YG.mpq dl="" src bk
+    if [[ $(hash_of "$dest") == "$TEXTURE_PATCH_SHA256" ]]; then printf '\nMissing-texture fix: already current (Data/patch-YG.mpq).\n'; return 0; fi
+    printf '\nMissing-texture fix (reindeer mounts and other models that drew green):\n'
+    mkdir -p -- "$client/Data" || return 1
+    dl=$(mktemp -d "$client/Data/.texturefix.XXXXXX") || return 1
+    src=$dl/patch-YG.mpq
+    if [[ -n $texture_file ]]; then
+        cp -- "$texture_file" "$src" || { printf 'Local file %s cannot be read.\n' "$texture_file"; rm -rf -- "$dl"; return 0; }
+    else
+        [[ -n $TEXTURE_PATCH_ID ]] && command -v curl >/dev/null 2>&1 || { printf 'Cannot download it here.\n'; texturefix_manual; rm -rf -- "$dl"; return 0; }
+        printf 'Downloading (15 MB) ...\n'
+        if ! drive_fetch "$TEXTURE_PATCH_ID" "$src"; then
+            printf 'The download failed (no network, or Google Drive refused it).\n'; texturefix_manual; rm -rf -- "$dl"; return 0
+        fi
+    fi
+    if [[ $(hash_of "$src") != "$TEXTURE_PATCH_SHA256" ]]; then
+        printf 'The file does not match its checksum, so it was not installed.\n'; texturefix_manual; rm -rf -- "$dl"; return 0
+    fi
+    if [[ -f $dest ]]; then
+        bk=$client/FTA-Linux/texturefix-backup/$(date +%Y%m%d-%H%M%S)
+        mkdir -p -- "$bk" && cp -p -- "$dest" "$bk/patch-YG.mpq" && printf 'Kept the previous patch-YG.mpq in %s\n' "$bk" || { printf 'Could not back up the old patch-YG.mpq; left unchanged.\n'; rm -rf -- "$dl"; return 0; }
+    fi
+    if mv -f -- "$src" "$dest"; then printf 'Installed Data/patch-YG.mpq (restart the game). Delete it to undo.\n'; else printf 'Could not write %s.\n' "$dest"; fi
+    rm -rf -- "$dl"
+}
+texturefix_install || printf 'The missing-texture fix could not be set up (the install itself is fine).\n'
 
 # ---- optional login screens ----------------------------------------------------------------------
 # A separate download (about 207 MB) kept on Google Drive: ten small packs, installed as
