@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: FTA Dungeon Reset
+## Notes: Adds "Reset for New Dungeon" to the Dungeon Finder eye menu: queue again without breaking up your bot party.
+## Version: 1.0
+
+FTADungeonReset.lua

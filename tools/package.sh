@@ -88,6 +88,10 @@ if [[ -d $addons/NetherBotClickGuard ]]; then
 else
     printf 'No NetherBot Click Guard addon at %s; the installer will not carry it.\n' "$addons"
 fi
+[[ -f $addons/FTADungeonReset/FTADungeonReset.toc && -f $addons/FTADungeonReset/FTADungeonReset.lua ]] || fail "$addons/FTADungeonReset is missing"
+mkdir -p -- "$stage/FTA-Addons"
+cp -a -- "$addons/FTADungeonReset" "$stage/FTA-Addons/FTADungeonReset"
+printf 'Addon bundled: Dungeon Reset %s\n' "$(sed -n 's/^## Version: *//p' "$addons/FTADungeonReset/FTADungeonReset.toc")"
 for optional_addon in FTAQuestTracker FTA_Resilience; do
     src=$addons/$optional_addon
     [[ -f $src/$optional_addon.toc ]] || continue

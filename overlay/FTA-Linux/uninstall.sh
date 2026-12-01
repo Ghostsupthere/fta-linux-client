@@ -4,7 +4,7 @@
 #   FTA-Linux/uninstall.sh [--yes] [--delete] [--dry-run] [--purge-settings]
 #
 # Removes Wow64, the FTA-Linux folder and the menu shortcut, and puts back what the installer changed:
-#   - the Murloc patch (Data/patch-ZD.mpq), the RealmDesk, Body Shape and DrakeishUI addons, the missing-texture fix (Data/patch-YG.mpq), the login screens and the texture line in
+#   - the Murloc patch (Data/patch-ZD.mpq), the RealmDesk, Body Shape, Dungeon Reset and DrakeishUI addons, the missing-texture fix (Data/patch-YG.mpq), the login screens and the texture line in
 #     WTF/Config.wtf are moved out of the client, and your original addon files are restored from the backups.
 # Nothing is deleted outright: what was moved out waits in FTA-Linux-removed-<date-time>/ next to Wow.exe. Delete that
 # folder when you are sure (--delete does it for you). Your WTF settings, saved variables, screenshots, the Windows
@@ -82,6 +82,10 @@ done
 if [[ -f $client/Data/patch-YG.mpq ]]; then
     mkdir -p -- "$removed" && mv -- "$client/Data/patch-YG.mpq" "$removed/patch-YG.mpq"
     printf '\nMoved the missing-texture fix to %s/patch-YG.mpq\n' "$removed"
+fi
+if [[ -d $client/Interface/AddOns/FTADungeonReset ]]; then
+    mkdir -p -- "$removed" && mv -- "$client/Interface/AddOns/FTADungeonReset" "$removed/FTADungeonReset"
+    printf '\nMoved the Dungeon Reset addon to %s/FTADungeonReset\n' "$removed"
 fi
 if [[ -d $login_dir ]]; then
     # the chosen pack is a link made by the launcher: only our own link is removed

@@ -539,6 +539,30 @@ clickguard_install() {
 }
 clickguard_install || printf 'The NetherBot Click Guard addon could not be set up (the install itself is fine).\n'
 
+# ---- Dungeon Reset addon -------------------------------------------------------------------------
+# "Reset for New Dungeon" in the Dungeon Finder eye menu (the server's ".lfg refresh"). It travels inside this
+# installer as FTA-Addons/FTADungeonReset and every install and update brings it up to date; a replaced file is
+# first kept in FTA-Linux/dungeonreset-backup/. A player who does not want it turns it off in the AddOns list.
+dungeonreset_install() {
+    local src=$tmp/FTA-Addons/FTADungeonReset dest=$client/Interface/AddOns/FTADungeonReset
+    local file rel changed=0 same=0 bk=""
+    [[ -f $src/FTADungeonReset.toc ]] || { printf '\nDungeon Reset addon: not bundled with this installer.\n'; return 0; }
+    while IFS= read -r -d '' file; do
+        rel=${file#"$src"/}
+        mkdir -p -- "$dest/$(dirname -- "$rel")" || { printf 'Could not write %s.\n' "$dest"; return 0; }
+        if [[ $(hash_of "$dest/$rel") == "$(hash_of "$file")" ]]; then same=$((same + 1)); continue; fi
+        if [[ -f $dest/$rel ]]; then
+            [[ -n $bk ]] || bk=$client/FTA-Linux/dungeonreset-backup/$(date +%Y%m%d-%H%M%S)
+            mkdir -p -- "$bk/$(dirname -- "$rel")" && cp -p -- "$dest/$rel" "$bk/$rel" || { printf 'Could not back up %s; left unchanged.\n' "$rel"; continue; }
+        fi
+        cp -f -- "$file" "$dest/$rel.new" && mv -f -- "$dest/$rel.new" "$dest/$rel" || { rm -f -- "$dest/$rel.new"; printf 'Could not write %s.\n' "$dest/$rel"; continue; }
+        changed=$((changed + 1))
+    done < <(find "$src" -type f -print0 | sort -z)
+    printf '\nDungeon Reset addon: %d file(s) written, %d already current. In the Dungeon Finder eye menu: Reset for New Dungeon.\n' "$changed" "$same"
+    [[ -z $bk ]] || printf 'Replaced files kept in %s\n' "$bk"
+}
+dungeonreset_install || printf 'The Dungeon Reset addon could not be set up (the install itself is fine).\n'
+
 # Load-on-demand addons are only installed when their folder is absent.
 # Existing addon folders and saved variables are owned by the player.
 install_optional_native_addon() {
