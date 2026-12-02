@@ -68,7 +68,7 @@ can add the pieces below. Each one can be taken out again, and **nothing is ever
 | RealmDesk tickets | `Interface/AddOns/RealmDesk`. Does nothing unless the realm has its server side on | Yes, on every install and update unless you opted out | launcher *Extras* tab, or `--no-realmdesk` |
 | Body Shape sliders | `Interface/AddOns/WowDecompBodyShape` (type `/bs` in game). Your slider settings are saved per character in `WTF`, not in the addon | Yes, on every install and update unless you opted out | launcher *Extras* tab, or `--no-bodyshape` |
 | NetherBot Click Guard | `Interface/AddOns/NetherBotClickGuard` (`/nbcg` in game). Right-clicks pass straight through your NPCBots; hold the modifier key (Shift by default) to click one. Settings live in `WTF` | Yes, on every install and update unless you opted out (an older 1.1 copied in by hand is replaced; originals kept in `FTA-Linux/clickguard-backup/`) | launcher *Extras* tab, or `--no-clickguard` |
-| DrakeishUI interface | `Interface/AddOns/DrakeishUI` (55 MB separate download, 217 MB installed): the modern action bars, bags, character window, talents and map. It is the default interface: while it is selected ElvUI and Tukui stay off at login (no files are changed), and *Interface > Game > Interface style* switches back. Your settings live in `WTF` | Downloaded on a new install and refreshed on every update (only the files that differ are replaced, each kept in `FTA-Linux/drakeish-backup/`) | launcher *Extras* tab, or `--no-drakeish` |
+| DrakeishUI interface | `Interface/AddOns/DrakeishUI` (60 MB separate download, about 230 MB installed): the modern action bars, bags, character window, talents and map, and the **FTA Settings** menu for the interface, visuals and WarcraftXL. It is the default interface: while it is selected ElvUI and Tukui stay off at login (no files are changed), and *Interface > Game > Interface style* switches back. Your settings live in `WTF` | Downloaded on a new install and refreshed on every update (only the files that differ are replaced, each kept in `FTA-Linux/drakeish-backup/`) | launcher *Extras* tab, or `--no-drakeish` |
 | Flamestrike fix | `Data/patch-Z9.mpq` and `Data/patch-ZY.mpq` (together under 1 MB; the second is a whole spell table) | Yes, on every install and update unless you opted out | launcher *Extras* tab, or `--no-flamestrike` |
 | Missing-texture fix | `Data/patch-YG.mpq` (15 MB separate download): textures that some models name but the client does not have, so they drew solid green (the Winter Veil reindeer mount, for one) | Yes, on every install and update | delete the file (an update brings it back) |
 | Dungeon Reset | `Interface/AddOns/FTADungeonReset`: adds **Reset for New Dungeon** to the Dungeon Finder eye menu, so you can leave a dungeon and queue again with the same party and bots | Yes, on every install and update (replaced files are kept in `FTA-Linux/dungeonreset-backup/`) | turn it off in the AddOns list |
@@ -104,7 +104,7 @@ menu, or run `FTA-Linux/launcher.sh` in your client folder. The window can be re
   as *Not installed*). The launcher makes the choice by linking `Data/patch-ZZ.mpq` to the pack; a `patch-ZZ.mpq` of
   your own is never touched, and nothing is changed while the game runs. The packs are built from a client's
   `patch-c.mpq` with `tools/login-packs/` (see the README there).
-- **Extras**: the optional pieces of the install (Murloc race, RealmDesk, Body Shape, NetherBot Click Guard, addon fixes, sharper character skins), each
+- **Extras**: the optional pieces of the install (Murloc race, RealmDesk, Body Shape, NetherBot Click Guard, DrakeishUI, Flamestrike fix, addon fixes, sharper character skins), each
   with a *Take out* or *Put back* button. Taking a piece out moves its files aside and updates leave it out; nothing is
   deleted. Nothing is changed while the game runs. It needs the `FTA-Linux/optional.sh` that came with v0.3.9 and later.
 - **Diagnostics**: checks the system, graphics driver, game files and libraries, shows the report and copies or saves
@@ -201,10 +201,8 @@ The launcher's Settings tab edits the same file for you.
 |---|---|
 | `WXL_MODERN_ASSETS` | Convert modern M2/BLP/WMO assets at load |
 | `WXL_COLLECTION_ARMOR` | Collection armor models |
-| `WXL_VISUAL_ENVIRONMENT`, `WXL_FORWARD_SCATTERING`, `WXL_DISTANCE_HAZE` | Atmosphere and lighting. Water, fog, mist, light shafts and lamp lighting are set in game, in the Atmosphere page of the options |
-| `WXL_GRASS_MOTION` | Grass sway and parting around the player |
-| `WXL_SURFACE_LIGHTS` | Torches and lamps light terrain, models and buildings (off unless set to `1`) |
-| `WXL_QUEST_RENDERING`, `WXL_UNIT_OVERLAYS` | Quest markers and objective rings; target outline and danger guides (off) |
+| `WXL_VISUAL_ENVIRONMENT`, `WXL_FORWARD_SCATTERING`, `WXL_DISTANCE_HAZE` | Atmosphere and lighting. Water, fog, mist, light shafts, lamp lighting and picture options (bloom, sharpening, anti-aliasing, colour) are set in game: **FTA Settings > Visuals** in the Escape menu, or *Video options > Effects > Visuals & Guidance* with DrakeishUI off |
+| `WXL_SAFE_GRAPHICS` | Troubleshooting: lamp lighting, grass sway, unit markers and quest drawing do not load (off). Otherwise they are controlled in game under **FTA Settings** |
 
 ## Troubleshooting
 

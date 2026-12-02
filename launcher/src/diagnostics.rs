@@ -336,7 +336,7 @@ pub fn run(client: Option<&Path>, launcher_version: &str, update_note: &str) -> 
                 format!("{n} saved; \"Use these settings\" is {}", if preview { "on (the in-game page overrides the launch profile)" } else { "off (the launcher profile applies)" }),
             ));
         }
-        None => checks.push(check(Level::Ok, "In-game visual settings", "none saved yet (Video options > Effects > Visuals & Guidance)")),
+        None => checks.push(check(Level::Ok, "In-game visual settings", "none saved yet (Escape menu > FTA Settings > Visuals)")),
     }
 
     // ---- crash reports ----

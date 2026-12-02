@@ -52,21 +52,18 @@ const DEBUG_CATEGORY: &str = "DEBUGGING (takes effect at the next game start; lo
 
 pub const SETTINGS: &[Setting] = &[
     // ---- Visuals ----
-    s("WXL_VISUAL_ENVIRONMENT", Cfg, "VISUALS", "Modern visual environment", "Master switch for modern water, fog and lighting. The rest is set in game: Video options > Effects", true),
+    s("WXL_VISUAL_ENVIRONMENT", Cfg, "VISUALS", "Modern visual environment", "Master switch for modern water, fog and lighting. The rest is set in game: Escape menu > FTA Settings", true),
     s("WXL_VISUAL_MULTISAMPLING", Cfg, "VISUALS", "Multisampling for modern visuals", "Smoother edges on the modern effects; costs some performance", true),
     s("WXL_DISTANCE_HAZE", Cfg, "VISUALS", "Distance haze", "A soft haze on far terrain", true),
     s("WXL_FORWARD_SCATTERING", Cfg, "VISUALS", "Light scattering", "Glow around the sun and bright lights in fog", true),
-    s("WXL_SURFACE_LIGHTS", Cfg, "VISUALS", "Torch and lamp lighting", "Torches and lamps light the terrain, models and buildings", true),
     s("WXL_GLOW_COMPENSATION", Cfg, "VISUALS", "Glow compensation", "Keeps bright effects from washing out in fog", true),
     s("WXL_INTERIOR_TRANSITIONS", Cfg, "VISUALS", "Smooth indoor and outdoor changes", "Fades the atmosphere when you walk through a door", true),
     s("WXL_EXTENDED_VIEW_DISTANCE", Cfg, "VISUALS", "Extended view distance", "See further than the original limit", true),
-    s("WXL_GRASS_MOTION", Cfg, "VISUALS", "Grass sway", "Grass moves in the wind and parts around you", true),
     s("WXL_LOOT_BEAM", Cfg, "VISUALS", "Loot beams", "Beams of light over corpses with loot", true),
+    s("WXL_SAFE_GRAPHICS", Cfg, "VISUALS", "Safe graphics (troubleshooting)", "Stops lamp lighting, grass sway, unit markers and quest drawing from loading, whatever the in-game settings say. Normally off", false),
     // ---- Models and gameplay ----
     s("WXL_MODERN_ASSETS", Cfg, "MODELS AND GAMEPLAY", "Modern models and textures", "Converts modern models and textures at load. Keep on with the supplied patches", true),
     s("WXL_COLLECTION_ARMOR", Cfg, "MODELS AND GAMEPLAY", "Collection armor models", "The server's extra armor models", false),
-    s("WXL_UNIT_OVERLAYS", Cfg, "MODELS AND GAMEPLAY", "Target outline", "Outline around your target and other unit overlays", false),
-    s("WXL_QUEST_RENDERING", Cfg, "MODELS AND GAMEPLAY", "Quest markers in the world", "Quest markers and objective rings drawn in the world", false),
     s("WXL_MUTE_CAST_FAILURE_SOUNDS", Cfg, "MODELS AND GAMEPLAY", "Mute cast-failure sounds", "Silences the error sound when a spell cannot be cast", false),
     s("WXL_MUTE_MURLOC_VOICE", Cfg, "MODELS AND GAMEPLAY", "Mute Murloc voices", "Silences the Murloc \"mrgl\" cries; a Murloc alt bot makes one on every stride", false),
     s("WXL_GAMEOBJECT_EDITOR", Cfg, "MODELS AND GAMEPLAY", "Game-object editor (GM)", "The in-world editor overlay for game masters", true),
@@ -118,9 +115,9 @@ pub const PRESETS: &[Preset] = &[
         hint: "The settings From The Ashes ships with, threading on, the optional performance cuts off",
         values: &[
             ("WXL_VISUAL_ENVIRONMENT", true), ("WXL_VISUAL_MULTISAMPLING", true),
-            ("WXL_DISTANCE_HAZE", false), ("WXL_FORWARD_SCATTERING", true), ("WXL_SURFACE_LIGHTS", true),
+            ("WXL_DISTANCE_HAZE", false), ("WXL_FORWARD_SCATTERING", true),
             ("WXL_GLOW_COMPENSATION", true), ("WXL_INTERIOR_TRANSITIONS", true), ("WXL_EXTENDED_VIEW_DISTANCE", true),
-            ("WXL_GRASS_MOTION", true), ("WXL_LOOT_BEAM", true),
+            ("WXL_LOOT_BEAM", true), ("WXL_SAFE_GRAPHICS", false),
             ("WXL_PARTICLE_THREADS", true), ("WXL_PARTICLE_BUILD_THREADS", true), ("M2UseThreads", true),
             ("WXL_COMPOSITOR_1024", true), ("WXL_TERRAIN_AREA_REPLAY", true), ("WXL_M2_KEYED_SORT", true),
             ("weatherRainCap", false), ("doodadFadeRebalance", false), ("shadowCasterMinRadiusFilter", false),
@@ -132,9 +129,9 @@ pub const PRESETS: &[Preset] = &[
         hint: "Every visual setting the launcher controls on, including haze and light scattering (fog, mist, shafts and water are set in game)",
         values: &[
             ("WXL_VISUAL_ENVIRONMENT", true), ("WXL_VISUAL_MULTISAMPLING", true),
-            ("WXL_DISTANCE_HAZE", true), ("WXL_FORWARD_SCATTERING", true), ("WXL_SURFACE_LIGHTS", true), ("WXL_GLOW_COMPENSATION", true),
+            ("WXL_DISTANCE_HAZE", true), ("WXL_FORWARD_SCATTERING", true), ("WXL_GLOW_COMPENSATION", true),
             ("WXL_INTERIOR_TRANSITIONS", true), ("WXL_EXTENDED_VIEW_DISTANCE", true),
-            ("WXL_GRASS_MOTION", true), ("WXL_LOOT_BEAM", true),
+            ("WXL_LOOT_BEAM", true), ("WXL_SAFE_GRAPHICS", false),
             ("WXL_PARTICLE_THREADS", true), ("WXL_PARTICLE_BUILD_THREADS", true), ("M2UseThreads", true),
             ("WXL_COMPOSITOR_1024", true), ("WXL_TERRAIN_AREA_REPLAY", true), ("WXL_M2_KEYED_SORT", true),
             ("weatherRainCap", false), ("doodadFadeRebalance", false), ("shadowCasterMinRadiusFilter", false), ("cullSubPixelDoodads", false),
@@ -144,7 +141,7 @@ pub const PRESETS: &[Preset] = &[
         name: "Performance",
         hint: "Heavier effects off, threading and the fast paths on, and the optional performance cuts on",
         values: &[
-            ("WXL_VISUAL_MULTISAMPLING", false), ("WXL_DISTANCE_HAZE", false), ("WXL_SURFACE_LIGHTS", false),
+            ("WXL_VISUAL_MULTISAMPLING", false), ("WXL_DISTANCE_HAZE", false), ("WXL_SAFE_GRAPHICS", false),
             ("WXL_PARTICLE_THREADS", true), ("WXL_PARTICLE_BUILD_THREADS", true), ("M2UseThreads", true),
             ("WXL_TERRAIN_AREA_REPLAY", true), ("WXL_M2_KEYED_SORT", true),
             ("weatherRainCap", true), ("doodadFadeRebalance", true), ("shadowCasterMinRadiusFilter", true), ("cullSubPixelDoodads", true),
@@ -157,10 +154,10 @@ pub const PRESETS: &[Preset] = &[
     },
     Preset {
         name: "Safe mode",
-        hint: "For troubleshooting: all threading, the newer effects and the 1024 skin, terrain and sorting fast paths off. Try this first if the game misbehaves",
+        hint: "For troubleshooting: all threading, Safe graphics on, and the 1024 skin, terrain and sorting fast paths off. Try this first if the game misbehaves",
         values: &[
             ("WXL_PARTICLE_THREADS", false), ("WXL_PARTICLE_BUILD_THREADS", false), ("M2UseThreads", false),
-            ("WXL_SURFACE_LIGHTS", false), ("WXL_GRASS_MOTION", false),
+            ("WXL_SAFE_GRAPHICS", true),
             ("WXL_VISUAL_MULTISAMPLING", false),
             ("WXL_COMPOSITOR_1024", false), ("WXL_TERRAIN_AREA_REPLAY", false), ("WXL_M2_KEYED_SORT", false),
             ("weatherRainCap", false), ("doodadFadeRebalance", false), ("shadowCasterMinRadiusFilter", false),
