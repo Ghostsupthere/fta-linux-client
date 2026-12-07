@@ -31,7 +31,7 @@
 #   --no-drakeish    do not install the DrakeishUI interface (55 MB download, 217 MB installed), now or in later updates
 #   --drakeish       install or refresh it (downloads it again), even if you opted out earlier
 #   --drakeish-file F  install DrakeishUI from this local FTA-DrakeishUI.zip instead of downloading it
-#   --no-flamestrike do not install the Flamestrike fix (Data/patch-Z9.mpq and patch-ZY.mpq), now or in later updates
+#   --no-flamestrike do not install the Flamestrike fix (Data/patch-Z9.mpq), now or in later updates
 #   --flamestrike    install it even if you opted out earlier
 #   --texture-file F install the missing-texture fix from this local patch-YG.mpq instead of downloading it
 #   --update         for the launcher's Update button: no questions, no sudo, no terminal; keeps the shortcut
@@ -711,15 +711,31 @@ modelfix_install() {
 }
 modelfix_install || printf 'The model bounds fix could not be set up (the install itself is fine).\n'
 
-# ---- Flamestrike fix --------------------------------------------------------------------------------------------
-# Two files in Data/: patch-Z9.mpq (SpellVisual.dbc and SpellVisualKit.dbc: Flamestrike ranks 2-9 played a male voice line and stood with their hands down)
-# and patch-ZY.mpq (Spell.dbc with spell 2120 pointed at a working visual). A DBC in a patch replaces the whole table, so these are built on the From The
-# Ashes tables, and patch-ZY.mpq hides every earlier Spell.dbc: when the realm's Spell.dbc changes, the pack has to be rebuilt on the new one. They travel
-# inside this installer as FTA-Data/. A different file of the same name is kept in FTA-Linux/flamestrike-backup/. --no-flamestrike skips both and is remembered
-# (FTA-Linux/no-flamestrike) so later updates leave them out; --flamestrike installs them again. To remove the fix, delete the two files.
+# ---- Flamestrike fix + Christmas event pack ----------------------------------------------------------------------
+# Data/patch-Z9.mpq (SpellVisual.dbc and SpellVisualKit.dbc: Flamestrike ranks 2-9 played a male voice line and stood with their hands down) is the Flamestrike
+# fix proper; --no-flamestrike skips only this file and is remembered (FTA-Linux/no-flamestrike), --flamestrike installs it again.
+# Data/patch-ZY.mpq is the DBC overlay and always installs, together with Data/patch-YH.mpq (the Christmas event art): ZY holds Spell.dbc (spell 2120 pointed at a
+# working visual, plus the Christmas costume and boss spells), CreatureDisplayInfo, CreatureModelData, ItemDisplayInfo, Item and ItemExtendedCost. A DBC in a patch
+# replaces the whole table, so ZY is built on the newest From The Ashes tables (Patch-I, the Murloc patch-ZD, the previous ZY) and has to be rebuilt whenever
+# one of them changes (see data/README.md). All three travel inside this installer as FTA-Data/. A different file of the same name is kept in
+# FTA-Linux/flamestrike-backup/ (Z9) or FTA-Linux/eventpack-backup/ (ZY, YH). To remove the event pack, delete patch-YH.mpq and put the previous patch-ZY.mpq back.
+install_data_files() {   # install_data_files <backup dir name> <file>...   -> sets installed_n
+    local bkname=$1 bk="" file src dest; shift; installed_n=0
+    for file in "$@"; do
+        src=$tmp/FTA-Data/$file dest=$client/Data/$file
+        if [[ -f $dest && $(hash_of "$dest") == "$(hash_of "$src")" ]]; then continue; fi
+        if [[ -f $dest ]]; then
+            [[ -n $bk ]] || bk=$client/FTA-Linux/$bkname/$(date +%Y%m%d-%H%M%S)
+            mkdir -p -- "$bk" && cp -p -- "$dest" "$bk/$file" || { printf 'Could not back up the old %s; left unchanged.\n' "$file"; continue; }
+        fi
+        cp -f -- "$src" "$dest.new" && mv -f -- "$dest.new" "$dest" || { rm -f -- "$dest.new"; printf 'Could not write %s.\n' "$dest"; continue; }
+        installed_n=$((installed_n + 1))
+    done
+    [[ -z $bk ]] || printf 'Kept the previous files in %s\n' "$bk"
+}
 flamestrike_install() {
-    local marker=$client/FTA-Linux/no-flamestrike bk="" file src dest installed=0
-    [[ -f $tmp/FTA-Data/patch-Z9.mpq && -f $tmp/FTA-Data/patch-ZY.mpq ]] || { printf '\nFlamestrike fix: not bundled with this installer.\n'; return 0; }
+    local marker=$client/FTA-Linux/no-flamestrike
+    [[ -f $tmp/FTA-Data/patch-Z9.mpq ]] || { printf '\nFlamestrike fix: not bundled with this installer.\n'; return 0; }
     if [[ $flamestrike == no ]]; then
         mkdir -p -- "$client/FTA-Linux" && : >"$marker" || true
         printf '\nFlamestrike fix: not installed; later updates leave it out too (run with --flamestrike to change that).\n'; return 0
@@ -728,21 +744,18 @@ flamestrike_install() {
     elif [[ -f $marker ]]; then
         printf '\nFlamestrike fix: left out (you opted out earlier). Run the installer by hand with --flamestrike to add it.\n'; return 0
     fi
-    for file in patch-Z9.mpq patch-ZY.mpq; do
-        src=$tmp/FTA-Data/$file dest=$client/Data/$file
-        if [[ -f $dest && $(hash_of "$dest") == "$(hash_of "$src")" ]]; then continue; fi
-        if [[ -f $dest ]]; then
-            [[ -n $bk ]] || bk=$client/FTA-Linux/flamestrike-backup/$(date +%Y%m%d-%H%M%S)
-            mkdir -p -- "$bk" && cp -p -- "$dest" "$bk/$file" || { printf 'Could not back up the old %s; left unchanged.\n' "$file"; continue; }
-        fi
-        cp -f -- "$src" "$dest.new" && mv -f -- "$dest.new" "$dest" || { rm -f -- "$dest.new"; printf 'Could not write %s.\n' "$dest"; continue; }
-        installed=$((installed + 1))
-    done
-    [[ -z $bk ]] || printf 'Kept the previous files in %s\n' "$bk"
-    if (( installed )); then printf '\nFlamestrike fix installed: Data/patch-Z9.mpq and Data/patch-ZY.mpq (restart the game). Delete both files to undo.\n'
+    install_data_files flamestrike-backup patch-Z9.mpq
+    if (( installed_n )); then printf '\nFlamestrike fix installed: Data/patch-Z9.mpq (restart the game). Delete it to undo.\n'
     else printf '\nFlamestrike fix: already current.\n'; fi
 }
 flamestrike_install || printf 'The Flamestrike fix could not be set up (the install itself is fine).\n'
+eventpack_install() {
+    [[ -f $tmp/FTA-Data/patch-ZY.mpq && -f $tmp/FTA-Data/patch-YH.mpq ]] || { printf '\nChristmas event pack: not bundled with this installer.\n'; return 0; }
+    install_data_files eventpack-backup patch-YH.mpq patch-ZY.mpq
+    if (( installed_n )); then printf '\nChristmas event pack installed: Data/patch-YH.mpq and Data/patch-ZY.mpq (restart the game).\n'
+    else printf '\nChristmas event pack: already current.\n'; fi
+}
+eventpack_install || printf 'The Christmas event pack could not be set up (the install itself is fine).\n'
 
 # ---- missing-texture fix ----------------------------------------------------------------------
 # Data/patch-YG.mpq only adds files that no other archive has, so it overrides nothing. Every install and update checks it and downloads it when it is

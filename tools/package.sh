@@ -123,14 +123,14 @@ if [[ -f $repo/data/patch-YF.mpq ]]; then
 else
     printf 'No data/patch-YF.mpq in %s; the installer will not carry the model bounds fix.\n' "$repo"
 fi
-# The Flamestrike fix: two whole-table DBC patches, always shipped together (see data/README.md).
-if [[ -f $repo/data/patch-Z9.mpq && -f $repo/data/patch-ZY.mpq ]]; then
-    mkdir -p -- "$stage/FTA-Data"
-    cp -- "$repo/data/patch-Z9.mpq" "$repo/data/patch-ZY.mpq" "$stage/FTA-Data/"
-    printf 'Data pack bundled: patch-Z9.mpq + patch-ZY.mpq (Flamestrike fix)\n'
-else
-    printf 'No Flamestrike pair in %s/data; the installer will not carry it.\n' "$repo"
-fi
+# The Flamestrike visual fix (patch-Z9.mpq) and the DBC overlay + Christmas art (patch-ZY.mpq, patch-YH.mpq); see data/README.md.
+for f in patch-Z9.mpq patch-ZY.mpq patch-YH.mpq; do
+    if [[ -f $repo/data/$f ]]; then
+        mkdir -p -- "$stage/FTA-Data"; cp -- "$repo/data/$f" "$stage/FTA-Data/$f"; printf 'Data pack bundled: %s\n' "$f"
+    else
+        printf 'No data/%s in %s; the installer will not carry it.\n' "$f" "$repo"
+    fi
+done
 chmod +x "$stage/install.sh" "$stage/payload/Wow64" "$stage/payload/FTA-Linux/play.sh" "$stage/payload/FTA-Linux/install-deps.sh" \
     "$stage/payload/FTA-Linux/optional.sh" "$stage/payload/FTA-Linux/uninstall.sh"
 if find "$stage" -type l | grep -q .; then fail 'the payload contains symlinks'; fi

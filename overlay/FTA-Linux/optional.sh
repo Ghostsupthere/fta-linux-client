@@ -46,7 +46,7 @@ describe() {
         clickguard) printf 'NetherBot Click Guard (/nbcg): your NPCBots stop catching right-clicks meant for the world; hold a key to click one. Click-through needs this client build.' ;;
         modelfix) printf 'Corrects the animation bounds of 17 HD world models (Data/patch-YF.mpq, 0.9 MB) that the game could not click or kept hiding, such as the Heartswood quest tree. Changes nothing else.' ;;
         drakeish) printf 'The modern interface (action bars, bags, character window, talents, map). The default of this client; ElvUI and Tukui are switched off at login while it is used. About 217 MB. Your settings in WTF are kept.' ;;
-        flamestrike) printf 'Flamestrike ranks 2-9 stop playing a male voice line and stand with their hands down (Data/patch-Z9.mpq and patch-ZY.mpq, 5 MB). Replaces the whole Spell.dbc, so it must be rebuilt when the realm changes that table.' ;;
+        flamestrike) printf 'Flamestrike ranks 2-9 stop playing a male voice line and stand with their hands down (Data/patch-Z9.mpq, 0.4 MB).' ;;
         fixes)    printf 'Small fixes to a few addons that misbehave on Linux. Taking them out puts your original files back.' ;;
         texture)  printf 'Sets componentTextureLevel 10 in WTF/Config.wtf (1024x1024 character skins). Costs some video memory.' ;;
         *) return 1 ;;
@@ -80,7 +80,7 @@ state() { # state ID: installed | removed | absent
             [[ -f $state_dir/no-drakeish ]] && { printf removed; return; }
             printf absent ;;
         flamestrike)
-            [[ -f $client/Data/patch-Z9.mpq && -f $client/Data/patch-ZY.mpq ]] && { printf installed; return; }
+            [[ -f $client/Data/patch-Z9.mpq ]] && { printf installed; return; }
             [[ -f $state_dir/no-flamestrike ]] && { printf removed; return; }
             printf absent ;;
         fixes)
@@ -177,11 +177,10 @@ cmd_remove() {
             : >"$state_dir/no-drakeish"
             printf 'Updates will leave DrakeishUI out. The game falls back to the stock interface, or ElvUI where it is enabled for a character.\n' ;;
         flamestrike)
-            if [[ -f $client/Data/patch-Z9.mpq || -f $client/Data/patch-ZY.mpq ]]; then
+            if [[ -f $client/Data/patch-Z9.mpq ]]; then
                 dir=$(new_removed_dir)
-                [[ ! -f $client/Data/patch-Z9.mpq ]] || mv -- "$client/Data/patch-Z9.mpq" "$dir/patch-Z9.mpq"
-                [[ ! -f $client/Data/patch-ZY.mpq ]] || mv -- "$client/Data/patch-ZY.mpq" "$dir/patch-ZY.mpq"
-                printf 'Moved Data/patch-Z9.mpq and Data/patch-ZY.mpq to %s\n' "$dir"
+                mv -- "$client/Data/patch-Z9.mpq" "$dir/patch-Z9.mpq"
+                printf 'Moved Data/patch-Z9.mpq to %s\n' "$dir"
             else
                 printf 'The Flamestrike fix is not installed here.\n'
             fi
@@ -269,10 +268,9 @@ cmd_restore() {
             mv -- "$dir/DrakeishUI" "$client/Interface/AddOns/DrakeishUI"; rm -f -- "$state_dir/no-drakeish"
             printf 'Put DrakeishUI back. Restart the game completely so it finds the files.\n' ;;
         flamestrike)
-            [[ -f $client/Data/patch-Z9.mpq && -f $client/Data/patch-ZY.mpq ]] && { printf 'The Flamestrike fix is already installed.\n'; return 0; }
+            [[ -f $client/Data/patch-Z9.mpq ]] && { printf 'The Flamestrike fix is already installed.\n'; return 0; }
             dir=$(latest_removed_with patch-Z9.mpq) || { printf 'No copy of the Flamestrike fix is kept here. Run FTA-Linux-Installer.run --flamestrike to add it.\n'; return 3; }
-            [[ -f $dir/patch-ZY.mpq ]] || { printf 'The kept copy is incomplete (patch-ZY.mpq is missing). Run FTA-Linux-Installer.run --flamestrike to add it.\n'; return 3; }
-            mv -- "$dir/patch-Z9.mpq" "$client/Data/patch-Z9.mpq"; mv -- "$dir/patch-ZY.mpq" "$client/Data/patch-ZY.mpq"; rm -f -- "$state_dir/no-flamestrike"
+            mv -- "$dir/patch-Z9.mpq" "$client/Data/patch-Z9.mpq"; rm -f -- "$state_dir/no-flamestrike"
             printf 'Put the Flamestrike fix back (restart the game).\n' ;;
         fixes)
             printf 'Addon fixes come with the installer: run FTA-Linux-Installer.run and answer yes to review them.\n'; return 3 ;;
